@@ -1,0 +1,346 @@
+{
+  "prediction_cmd": "python src/generate.py --protein {protein} --ref_ligand {ref_ligand} --checkpoint {checkpoint} --molecule_size {molecule_size} --output {output} --n_samples {n_samples} --batch_size {batch_size} --pocket_distance_cutoff {pocket_distance_cutoff} --n_steps {n_steps} --device {device} --datadir {datadir} --seed {seed} --metrics_output {metrics_output} --gnina {gnina} --reduce {reduce}",
+  "conda_env_name": "drugflow",
+  "inputs": [
+    {
+      "name": "protein",
+      "flag": "--protein",
+      "description": "Input PDB file.",
+      "extension": ".pdb",
+      "required": true,
+      "remote_path": "/root/protein.pdb",
+      "input_type": "file"
+    },
+    {
+      "name": "ref_ligand",
+      "flag": "--ref_ligand",
+      "description": "SDF file with reference ligand used to define the pocket.",
+      "extension": ".sdf",
+      "required": true,
+      "remote_path": "/root/ref_ligand.sdf",
+      "input_type": "file"
+    },
+    {
+      "name": "checkpoint",
+      "flag": "--checkpoint",
+      "description": "Model checkpoint file.",
+      "extension": ".ckpt",
+      "required": true,
+      "remote_path": "/root/{checkpoint_name}.ckpt",
+      "input_type": "file"
+    },
+    {
+      "name": "molecule_size",
+      "flag": "--molecule_size",
+      "description": "Maximum number of atoms in the sampled molecules. Can be a single number or a range, e.g. '15,20'. If None, size will be sampled.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": null
+    },
+    {
+      "name": "output",
+      "flag": "--output",
+      "description": "Output file.",
+      "extension": ".sdf",
+      "required": false,
+      "remote_path": "/root/samples.sdf",
+      "input_type": "file",
+      "default": "samples.sdf",
+      "is_output": true
+    },
+    {
+      "name": "n_samples",
+      "flag": "--n_samples",
+      "description": "Number of sampled molecules.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": 10
+    },
+    {
+      "name": "batch_size",
+      "flag": "--batch_size",
+      "description": "Batch size.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": 32
+    },
+    {
+      "name": "pocket_distance_cutoff",
+      "flag": "--pocket_distance_cutoff",
+      "description": "Distance cutoff to define the pocket around the reference ligand.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": 8.0
+    },
+    {
+      "name": "n_steps",
+      "flag": "--n_steps",
+      "description": "Number of denoising steps.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": null
+    },
+    {
+      "name": "device",
+      "flag": "--device",
+      "description": "Device to use.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": "cuda:0"
+    },
+    {
+      "name": "datadir",
+      "flag": "--datadir",
+      "description": "Directory containing size distribution histogram. Needs to be specified to sample molecule sizes.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": "src/default",
+      "source": "repo"
+    },
+    {
+      "name": "seed",
+      "flag": "--seed",
+      "description": "Random seed.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": 42
+    },
+    {
+      "name": "filter",
+      "flag": "--filter",
+      "description": "Apply basic filters and keep sampling until `n_samples` molecules passing these filters are found.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "bool",
+      "default": false
+    },
+    {
+      "name": "metrics_output",
+      "flag": "--metrics_output",
+      "description": "If provided, metrics will be computed and saved in csv format at this location.",
+      "extension": ".csv",
+      "required": false,
+      "remote_path": "/root/metrics.csv",
+      "input_type": "file",
+      "default": null,
+      "is_output": true
+    },
+    {
+      "name": "gnina",
+      "flag": "--gnina",
+      "description": "Path to a gnina executable. Required for computing docking scores.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": null
+    },
+    {
+      "name": "reduce",
+      "flag": "--reduce",
+      "description": "Path to a reduce executable. Required for computing interactions.",
+      "extension": "",
+      "required": false,
+      "remote_path": "",
+      "input_type": "value",
+      "default": null
+    }
+  ],
+  "outputs": [
+    {
+      "name": "samples",
+      "description": "Generated molecule samples in SDF format.",
+      "extension": ".sdf",
+      "remote_path": "/root/samples.sdf",
+      "enable_flag": "",
+      "output_type": "file"
+    },
+    {
+      "name": "metrics",
+      "description": "Computed metrics for generated samples in CSV format (optional).",
+      "extension": ".csv",
+      "remote_path": "/root/metrics.csv",
+      "enable_flag": "--metrics_output /root/metrics.csv",
+      "output_type": "file"
+    }
+  ],
+  "checkpoint_url": "https://zenodo.org/records/14919171/files/",
+  "checkpoint_names": [
+    "drugflow.ckpt",
+    "drugflow_ood.ckpt",
+    "flexflow.ckpt",
+    "drugflow_pa_comb.ckpt"
+  ],
+  "default_checkpoint": "drugflow.ckpt",
+  "example_inputs": {
+    "protein": "examples/kras.pdb",
+    "ref_ligand": "examples/kras_ref_ligand.sdf",
+    "checkpoint": "drugflow.ckpt"
+  },
+  "sync_patterns": [
+    "**/*.py",
+    "*.yaml",
+    "*.toml",
+    "src/default/**/*",
+    "examples/**/*"
+  ],
+  "setup_method": "conda_env_file",
+  "repo_install_cmd": null,
+  "checkpoint_download_cmd": "wget -P ./workdir https://zenodo.org/records/14501737/files/drugflow_checkpoints.tar.gz && tar -xzf ./workdir/drugflow_checkpoints.tar.gz -C ./workdir && rm ./workdir/drugflow_checkpoints.tar.gz && wget https://github.com/gnina/gnina/releases/download/v1.1/gnina && chmod +x gnina",
+  "special_pip_commands": [
+    "pip install git+https://github.com/Graylab/IgFold.git",
+    "pip install posebusters==0.2.9",
+    "pip install useful_rdkit_utils",
+    "pip install fcd",
+    "pip install webdataset",
+    "pip install prolif==2.0.3"
+  ],
+  "docker_image": "",
+  "docker_working_dir": null,
+  "environment_file": "environment.yaml",
+  "setup_script": null,
+  "conda_packages": [
+    "python=3.11",
+    "pytorch",
+    "pytorch-cuda=12.1",
+    "pyg",
+    "numpy",
+    "biopython",
+    "rdkit",
+    "scikit-learn",
+    "pandas",
+    "networkx",
+    "pyyaml",
+    "easydict",
+    "lmdb"
+  ],
+  "pip_packages": [
+    "prody",
+    "spyrmsd",
+    "lightning",
+    "e3nn",
+    "wandb",
+    "torchmetrics",
+    "igfold",
+    "posebusters",
+    "useful_rdkit_utils",
+    "fcd",
+    "webdataset",
+    "prolif"
+  ],
+  "conda_channels": "pytorch nvidia conda-forge pyg",
+  "conda_protected": [
+    "pytorch",
+    "pytorch-cuda",
+    "pyg",
+    "numpy",
+    "rdkit"
+  ],
+  "gpu_required": true,
+  "gpu_type": "CUDA-capable GPU",
+  "environment_variables": {
+    "HF_HOME": "/mnt/cache/drugflow-autonomous/huggingface",
+    "TORCH_HOME": "/mnt/cache/drugflow-autonomous/torch",
+    "XDG_CACHE_HOME": "/mnt/cache/drugflow-autonomous",
+    "PIP_CACHE_DIR": "/mnt/cache/drugflow-autonomous/pip",
+    "UV_CACHE_DIR": "/mnt/cache/drugflow-autonomous/uv",
+    "TRANSFORMERS_CACHE": "/mnt/cache/drugflow-autonomous/huggingface",
+    "HF_DATASETS_CACHE": "/mnt/cache/drugflow-autonomous/huggingface/datasets",
+    "HUGGINGFACE_HUB_CACHE": "/mnt/cache/drugflow-autonomous/huggingface/hub"
+  },
+  "environment_variables_note": "Environment variables are set at runtime via _exec_python(), not during image build, to avoid blocking volume mounts",
+  "apt_packages": [
+    "wget",
+    "git",
+    "curl"
+  ],
+  "python_version": "3.11",
+  "base_image_type": "micromamba",
+  "notes": "DrugFlow requires PyTorch with CUDA 12.1 support. PyTorch Geometric (pyg) is installed via conda. Multiple pip packages must be installed from git or PyPI including posebusters, useful_rdkit_utils, fcd, webdataset, prolif, and pymol-open-source. Model checkpoints must be downloaded from Zenodo (drugflow_checkpoints.tar.gz) and extracted. The gnina executable must be downloaded separately and made executable. Docker image igashov/drugflow:0.0.3 is available as an alternative to manual setup.",
+  "script_path": null,
+  "foundation_packages": [
+    "pytorch",
+    "rdkit"
+  ],
+  "stable_packages": [
+    "python=3.11",
+    "pytorch-cuda=12.1",
+    "pyg",
+    "numpy",
+    "biopython",
+    "scikit-learn",
+    "pandas",
+    "networkx",
+    "pyyaml",
+    "easydict",
+    "lmdb",
+    "prody",
+    "spyrmsd",
+    "lightning",
+    "e3nn",
+    "wandb",
+    "torchmetrics",
+    "igfold",
+    "posebusters",
+    "useful_rdkit_utils",
+    "fcd",
+    "webdataset",
+    "prolif"
+  ],
+  "runtime_packages": [],
+  "execution_strategy": "```\nSTRATEGY: DrugFlow & FlexFlow\n\nSUMMARY: Structure-based drug design using flow matching for protein-ligand generation\n\nSETUP FLOW:\n1. Environment setup - conda env create -f environment.yaml -n drugflow\n2. Activate environment - conda activate drugflow\n3. Install Gnina executable - wget https://github.com/gnina/gnina/releases/download/v1.1/gnina -O $CONDA_PREFIX/bin/gnina && chmod +x $CONDA_PREFIX/bin/gnina\n4. Download model checkpoint - wget -P checkpoints/ https://zenodo.org/records/14919171/files/drugflow.ckpt\n\nENV ACTIVATION: conda activate drugflow\n\nPREDICTION PATTERN: python src/generate.py --protein <pdb_file> --ref_ligand <sdf_file> --checkpoint <ckpt_path> --output <output_sdf>\n\nSPECIAL CONSIDERATIONS:\n- Docker alternative available: docker pull igashov/drugflow:0.0.3\n- Multiple model variants available (base, with confidence head, FlexFlow, preference-aligned)\n- Requires Gnina executable for docking score computation\n- Supports batch processing via src/sample_and_evaluate.py with parallelization (--job_id, --n_jobs)\n- Reference ligand required to define binding pocket/region\n- Evaluation requires two-step process (evaluate_baselines.py then postprocess_metrics.py)\n\nWORKING DIR: repo root\n```",
+  "_fallbacks": {
+    "fallbacks_used": [
+      "phase2_extraction",
+      "fields_defaulted"
+    ],
+    "warnings": [
+      "phase2_extraction: Phase 1 exploration failed to produce JSON; Phase 2 forced extraction succeeded",
+      "fields_defaulted: These fields were not found by analysis and defaulted: script_path"
+    ]
+  },
+  "_fallback_info": {
+    "fallbacks_used": [
+      "phase2_extraction",
+      "fields_defaulted"
+    ],
+    "warnings": [
+      "phase2_extraction: Phase 1 exploration failed to produce JSON; Phase 2 forced extraction succeeded",
+      "fields_defaulted: These fields were not found by analysis and defaulted: script_path"
+    ]
+  },
+  "_downloadable_inputs": {
+    "checkpoint": {
+      "path": "checkpoints/drugflow.ckpt",
+      "download_source": "checkpoint_url: https://zenodo.org/records/14919171/files/",
+      "checkpoint_url": "https://zenodo.org/records/14919171/files/",
+      "checkpoint_download_cmd": "wget -P ./workdir https://zenodo.org/records/14501737/files/drugflow_checkpoints.tar.gz && tar -xzf ./workdir/drugflow_checkpoints.tar.gz -C ./workdir && rm ./workdir/drugflow_checkpoints.tar.gz && wget https://github.com/gnina/gnina/releases/download/v1.1/gnina && chmod +x gnina"
+    }
+  },
+  "_validation": {
+    "errors": [],
+    "warnings": [
+      "example_inputs.protein: File exists but not covered by sync_patterns: examples/kras.pdb",
+      "example_inputs.ref_ligand: File exists but not covered by sync_patterns: examples/kras_ref_ligand.sdf",
+      "example_inputs.checkpoint: 'checkpoints/drugflow.ckpt' will be downloaded at runtime via checkpoint_url: https://zenodo.org/records/14919171/files/"
+    ],
+    "auto_fixed": true
+  }
+}

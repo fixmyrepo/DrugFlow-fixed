@@ -3,7 +3,6 @@ import sys
 import os
 import warnings
 import tempfile
-import pandas as pd
 
 from Bio.PDB import PDBParser
 from pathlib import Path
@@ -160,6 +159,7 @@ if __name__ == "__main__":
                 )
 
                 if args.filter or (args.metrics_output is not None):
+                    import pandas as pd
                     results = []
                     with tempfile.TemporaryDirectory() as tmpdir:
                         for mol, receptor in zip(rdmols, rdpockets):
@@ -200,5 +200,6 @@ if __name__ == "__main__":
     utils.write_sdf_file(args.output, sampled_molecules)
 
     if args.metrics_output is not None:
+        import pandas as pd
         metrics = pd.concat(metrics)
         metrics.to_csv(args.metrics_output, index=False)

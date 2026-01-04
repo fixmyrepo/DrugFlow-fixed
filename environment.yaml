@@ -12,6 +12,7 @@ dependencies:
   - pytorch=2.2.1=*cuda12.1*
   - pytorch-cuda=12.1
   - pytorch-lightning=2.2.1
+  - numpy<2.0
   - rdkit=2023.09.6
   - openbabel=3.1.1
   - biopython=1.83
